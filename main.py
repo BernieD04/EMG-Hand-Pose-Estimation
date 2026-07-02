@@ -22,10 +22,11 @@ from plotter import LivePlotter
 
 # --- Config ---
 SERIAL_PORT = 'COM3'
-RMS_WINDOW = 20
-THRESHOLD = 40          # TUNE THIS based on observed RMS values
+RMS_WINDOW = 40
+THRESHOLD = 75
 COOLDOWN_SEC = 0.2
-PLOT_HISTORY = 500
+NUM_CHANNELS = 4
+PLOT_HISTORY = 1500
 
 mouse = Controller()
 
@@ -34,48 +35,45 @@ def on_muscle_trigger(rms):
     threading.Thread(target=lambda: mouse.click(Button.left), daemon=True).start()
 
 def main():
-    reader = EMGReader(port=SERIAL_PORT)
+    reader = EMGReader(port=SERIAL_PORT, num_channels=NUM_CHANNELS)
     reader.start()
-
-    baseline = calibrate_baseline(reader, duration_sec=3)
-
-    detector = TriggerDetector(
-        baseline=baseline,
-        rms_window=RMS_WINDOW,
-        threshold=THRESHOLD,
-        cooldown_sec=COOLDOWN_SEC,
-        on_trigger=on_muscle_trigger,
+ 
+    plotter = LivePlotter(
+        num_channels=NUM_CHANNELS,
+        history=PLOT_HISTORY,
+        y_min=0, y_max=1023,
+        figsize=(12, 8),
     )
-
-    plotter = LivePlotter(history=PLOT_HISTORY, y_min=0, y_max=1023, figsize=(4,6),
-                           title="Live EMG + Trigger Demo")
-
-    print("Running... flex to test the trigger. Close the plot window to stop.")
-
+ 
+    print("Running... watching all 4 channels. Close the plot window to stop.")
+ 
     try:
         while plotter.is_open():
             samples = reader.get_latest()
             if not samples:
                 time.sleep(0.001)
                 continue
-
-            values = [val for _, val in samples]
-
-            # Feed every sample to the trigger detector
-            for val in values:
-                detector.process_value(val)
-
-            # Update the plot with the whole batch at once
-            plotter.update(values)
-
+ 
+            # samples is a list of (timestamp, [ch1, ch2, ch3, ch4]) tuples
+            # plotter.update() just needs the list of channel value lists
+            channel_values = [vals for _, vals in samples]
+            plotter.update(channel_values)
+ 
     except KeyboardInterrupt:
-        print("Stopped via Ctrl+C.")
-
+        print("[shutdown] Stopped via Ctrl+C.")
+ 
+    except Exception as e:
+        print(f"[shutdown] Exception: {type(e).__name__}: {e}")
+ 
     finally:
+        t0 = time.time()
+        print("[shutdown] Beginning cleanup...")
         reader.stop()
+        print(f"[shutdown] reader.stop() done after {time.time() - t0:.2f}s")
         plotter.close()
-        print("Serial port closed cleanly.")
-
-
+        print(f"[shutdown] plotter.close() done after {time.time() - t0:.2f}s")
+        print("Done.")
+ 
+ 
 if __name__ == "__main__":
     main()
