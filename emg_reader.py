@@ -82,12 +82,9 @@ class EMGReader:
         """Stop the reading thread and close the serial port cleanly."""
         t0 = time.time()
         self._running = False
-        print(f"[emg_reader] _running set False, requesting thread join...")
 
         if self._thread:
             self._thread.join(timeout=1)
-        print(f"[emg_reader] thread.join() done after {time.time() - t0:.2f}s, "
-              f"thread alive: {self._thread.is_alive() if self._thread else 'N/A'}")
 
         try:
             self.ser.cancel_read()
@@ -100,4 +97,3 @@ class EMGReader:
             print(f"[emg_reader] setting timeout=0 raised: {e}")
 
         self.ser.close()
-        print(f"[emg_reader] ser.close() done after {time.time() - t0:.2f}s")

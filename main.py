@@ -66,12 +66,9 @@ def main():
         print(f"[shutdown] Exception: {type(e).__name__}: {e}")
  
     finally:
-        t0 = time.time()
         print("[shutdown] Beginning cleanup...")
         reader.stop()
-        print(f"[shutdown] reader.stop() done after {time.time() - t0:.2f}s")
         plotter.close()
-        print(f"[shutdown] plotter.close() done after {time.time() - t0:.2f}s")
         print("Done.")
  
  
