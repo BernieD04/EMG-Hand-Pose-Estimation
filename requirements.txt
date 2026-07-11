@@ -2,3 +2,8 @@ matplotlib
 numpy
 pynput
 pyserial
+pandas
+scikit-learn
+joblib
+opencv-python
+mediapipe
