@@ -9,3 +9,7 @@ models/
 .vscode/
 .idea/
 .DS_Store
+
+# Recordings, derived features and trained models stay local
+data/*.csv
+data/*.joblib
