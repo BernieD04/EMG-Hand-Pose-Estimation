@@ -1,17 +1,39 @@
-import serial
+"""
+read_fs.py
+
+Measures the Arduino's actual line rate (samples/sec) over 5 seconds.
+"""
+
 import time
+
 import numpy as np
+import serial
 
-ser = serial.Serial('COM3', 115200, timeout=1)
-timestamps = []
+from config import BAUDRATE, SERIAL_PORT
 
-print("Measuring actual sample rate for 5 seconds...")
-start = time.time()
-while time.time() - start < 5:
-    line = ser.readline()
-    if line:
-        timestamps.append(time.time())
+MEASURE_SEC = 5
 
-intervals = np.diff(timestamps)
-actual_fs = 1 / np.mean(intervals)
-print(f"Measured sampling rate: {actual_fs:.1f} Hz")
+
+def main():
+    ser = serial.Serial(SERIAL_PORT, BAUDRATE, timeout=1)
+    ser.reset_input_buffer()
+    timestamps = []
+
+    print(f"Measuring actual sample rate for {MEASURE_SEC} seconds...")
+    start = time.time()
+    while time.time() - start < MEASURE_SEC:
+        line = ser.readline()
+        if line:
+            timestamps.append(time.time())
+    ser.close()
+
+    if len(timestamps) < 2:
+        print("Received fewer than 2 lines -- is the Arduino connected and streaming?")
+        return
+
+    actual_fs = (len(timestamps) - 1) / (timestamps[-1] - timestamps[0])
+    print(f"Measured sampling rate: {actual_fs:.1f} Hz")
+
+
+if __name__ == "__main__":
+    main()

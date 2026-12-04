@@ -25,12 +25,11 @@ import time
 import cv2
 import numpy as np
 
+from config import NUM_CHANNELS, SERIAL_PORT
 from emg_reader import EMGReader
 from hand_tracker import HandTracker, draw_landmarks
 
 # --- Config ---
-SERIAL_PORT = 'COM3'
-NUM_CHANNELS = 4
 OUTPUT_CSV = "data/session.csv"
 CAMERA_INDEX = 0
 

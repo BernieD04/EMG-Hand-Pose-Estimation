@@ -1,2 +1,11 @@
 __pycache__/
+*.pyc
+.venv/
+venv/
+
+# MediaPipe hand model, downloaded automatically by hand_tracker.py
 models/
+
+.vscode/
+.idea/
+.DS_Store

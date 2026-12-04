@@ -4,7 +4,7 @@ realtime_curl.py
 Loads the trained model from train_regression.py and runs it live against
 the EMG stream, computing the same sliding-window features as
 feature_extraction.py (imported directly, so the two never drift out of
-sync) and plotting the predicted index finger curl in real time.
+sync) and plotting the predicted hand clench (0 = open, 1 = fist) in real time.
 """
 
 import time
@@ -14,6 +14,7 @@ import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 
+from config import NUM_CHANNELS, SERIAL_PORT
 from emg_reader import EMGReader
 from feature_extraction import (
     MIN_SAMPLES,
@@ -24,8 +25,6 @@ from feature_extraction import (
 )
 
 # --- Config ---
-SERIAL_PORT = 'COM3'
-NUM_CHANNELS = 4
 MODEL_PATH = "data/curl_model.joblib"
 
 PLOT_HISTORY_SEC = 10
@@ -52,7 +51,7 @@ class CurlPlotter:
         self.ax_line.set_ylim(-0.05, 1.05)
         self.ax_line.set_ylabel("predicted curl")
         self.ax_line.set_xlabel("seconds ago")
-        self.ax_line.set_title("Index Finger Curl -- Live Prediction")
+        self.ax_line.set_title("Hand Clench -- Live Prediction")
         self.ax_line.invert_xaxis()
 
         self.ax_gauge.set_xlim(0, 1)

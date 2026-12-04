@@ -13,9 +13,12 @@ import threading
 import queue
 import time
 
+from config import BAUDRATE, NUM_CHANNELS, SERIAL_PORT
+
 
 class EMGReader:
-    def __init__(self, port='COM3', baudrate=115200, maxlen=10000, num_channels=4):
+    def __init__(self, port=SERIAL_PORT, baudrate=BAUDRATE, maxlen=10000,
+                 num_channels=NUM_CHANNELS):
         self.ser = serial.Serial(port, baudrate, timeout=0.1)
         self.num_channels = num_channels
         self.data_queue = queue.Queue(maxsize=maxlen)
